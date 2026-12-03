@@ -42,8 +42,3 @@ jobs:
           name: luanti-ios-${{ matrix.flavor }}
           path: luanti-ios-${{ matrix.flavor }}.ipa
           if-no-files-found: error
-
-        with:
-          name: luanti-ios-${{ matrix.flavor }}
-          path: luanti-ios-${{ matrix.flavor }}.ipa
-          if-no-files-found: error
