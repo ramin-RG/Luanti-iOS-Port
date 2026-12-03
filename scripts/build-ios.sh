@@ -53,15 +53,17 @@ else
 fi
 
 python3 -c '
-for path, old, new in [
-    ("builtin/settingtypes.txt", "repeat_place_time (Repeat place time) float 0.25 0.16 2.0", "repeat_place_time (Repeat place time) float 0.0 0.0 2.0"),
-    ("src/defaultsettings.cpp", "settings->setDefault(\"repeat_place_time\", \"0.25\");", "settings->setDefault(\"repeat_place_time\", \"0.0\");\n\tsettings->setDefault(\"touch_controls\", \"false\");"),
-    ("src/client/game.cpp", "std::max(0.16f, g_settings->getFloat(\"repeat_place_time\"))", "std::max(0.0f, g_settings->getFloat(\"repeat_place_time\"))"),
+import re
+for path, pat, new in [
+    ("builtin/settingtypes.txt", r"repeat_place_time \(Repeat place time\) float [0-9.]+ [0-9.]+ [0-9.]+", "repeat_place_time (Repeat place time) float 0.0 0.0 2.0"),
+    ("src/defaultsettings.cpp", r"settings->setDefault\(\"repeat_place_time\",\s*\"[0-9.]+\"\);", "settings->setDefault(\"repeat_place_time\", \"0.0\");\n\tsettings->setDefault(\"touch_controls\", \"false\");"),
+    ("src/client/game.cpp", r"std::max\(0\.[0-9]+f,\s*g_settings->getFloat\(\"repeat_place_time\"\)\)", "std::max(0.0f, g_settings->getFloat(\"repeat_place_time\"))"),
 ]:
     p = "'"$WORK"'/luanti/" + path
     s = open(p).read()
-    assert old in s, f"Pattern not found in {path}"
-    open(p, "w").write(s.replace(old, new, 1))
+    s2, n = re.subn(pat, new, s, count=1)
+    assert n == 1, f"Pattern not found in {path}"
+    open(p, "w").write(s2)
     print(f"Patched {path}")
 '
 
