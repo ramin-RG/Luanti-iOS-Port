@@ -1,22 +1,19 @@
 --- a/builtin/settingtypes.txt
 +++ b/builtin/settingtypes.txt
-@@ -164,3 +164,3 @@
+@@ -164,2 +164,2 @@
  #    In seconds.
 -repeat_place_time (Repeat place time) float 0.25 0.16 2.0
 +repeat_place_time (Repeat place time) float 0.0 0.0 2.0
- 
 --- a/src/defaultsettings.cpp
 +++ b/src/defaultsettings.cpp
-@@ -168,3 +168,4 @@ void set_default_settings()
+@@ -168,2 +168,3 @@ void set_default_settings()
  	settings->setDefault("screenshot_quality", "0");
 -	settings->setDefault("repeat_place_time", "0.25");
 +	settings->setDefault("repeat_place_time", "0.0");
 +	settings->setDefault("touch_controls", "false");
- 	settings->setDefault("time_send_interval", "5");
 --- a/src/client/game.cpp
 +++ b/src/client/game.cpp
-@@ -2643,3 +2643,3 @@ void Game::processPlayerInteraction(f32 dtime, bool show_hud,
+@@ -2643,2 +2643,2 @@ void Game::processPlayerInteraction(f32 dtime, bool show_hud,
  			if (m_place_timer <= 0.0f) {
 -				m_place_timer = std::max(0.16f, g_settings->getFloat("repeat_place_time"));
 +				m_place_timer = std::max(0.0f, g_settings->getFloat("repeat_place_time"));
- 			}
