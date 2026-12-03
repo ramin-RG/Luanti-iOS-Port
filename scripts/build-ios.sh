@@ -43,7 +43,7 @@ fi
 # --- Luanti source -----------------------------------------------------------
 if [ ! -d "$WORK/luanti/.git" ]; then
 	git clone --depth 1 --branch "$LUANTI_TAG" \
-		https://github.com/luanti-org/luanti.git "$WORK/luanti"
+		https://github.com "$WORK/luanti"
 fi
 if git -C "$WORK/luanti" apply --check "$ROOT/patches/luanti-ios.patch" >/dev/null 2>&1; then
 	git -C "$WORK/luanti" apply "$ROOT/patches/luanti-ios.patch"
@@ -51,8 +51,9 @@ if git -C "$WORK/luanti" apply --check "$ROOT/patches/luanti-ios.patch" >/dev/nu
 else
 	echo "Patch already applied, continuing."
 fi
-if git -C "$WORK/luanti" apply --check "$ROOT/patches/zero-rpt-otg.patch" >/dev/null 2>&1; then
-	git -C "$WORK/luanti" apply "$ROOT/patches/zero-rpt-otg.patch"
+
+if [ -f "$ROOT/patches/zero-rpt-otg.patch" ]; then
+	git -C "$WORK/luanti" apply --recount -C1 -v "$ROOT/patches/zero-rpt-otg.patch"
 	echo "Applied patches/zero-rpt-otg.patch"
 fi
 
@@ -64,7 +65,7 @@ if [ -d "$WORK/vcpkg" ] && [ ! -d "$WORK/vcpkg/.git" ]; then
 	rm -rf "$WORK/vcpkg"
 fi
 if [ ! -d "$WORK/vcpkg/.git" ]; then
-	git clone https://github.com/microsoft/vcpkg.git "$WORK/vcpkg"
+	git clone https://github.com "$WORK/vcpkg"
 fi
 git -C "$WORK/vcpkg" checkout -q "$VCPKG_COMMIT"
 "$WORK/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
@@ -88,6 +89,34 @@ fi
 cmake -G Ninja -S "$WORK/luanti" -B "$BUILD" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_SYSTEM_NAME=iOS \
+	-DCMAKE_OSX_SYSROOT="$SYSROOT" \
+	-DCMAKE_OSX_ARCHITECTURES=arm64 \
+	-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+	-DCMAKE_TOOLCHAIN_FILE="$WORK/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+	-DVCPKG_TARGET_TRIPLET="$TRIPLET" \
+	-DVCPKG_MANIFEST_MODE=OFF \
+	${LUA_ARGS[@]+"${LUA_ARGS[@]}"} \
+	-DBUILD_CLIENT=TRUE -DBUILD_SERVER=FALSE \
+	-DBUILD_UNITTESTS=FALSE -DBUILD_BENCHMARKS=FALSE -DBUILD_DOCUMENTATION=FALSE \
+	-DENABLE_GETTEXT=FALSE -DENABLE_CURL=TRUE -DENABLE_SOUND=FALSE \
+	-DENABLE_OPENSSL=TRUE -DENABLE_POSTGRESQL=FALSE -DENABLE_LEVELDB=FALSE \
+	-DENABLE_REDIS=FALSE -DENABLE_SPATIAL=FALSE -DENABLE_CURSES=FALSE \
+	-DENABLE_PROMETHEUS=FALSE -DENABLE_SYSTEM_GMP=FALSE \
+	-DENABLE_SYSTEM_JSONCPP=FALSE -DENABLE_LTO=FALSE -DRUN_IN_PLACE=FALSE
+
+ninja -C "$BUILD"
+
+# --- Icon (optional; add icons/<flavor>.png to enable) -----------------------
+ICON="$ROOT/icons/$FLAVOR.png"
+if [ -f "$ICON" ]; then
+	"$ROOT/scripts/apply_icon.sh" "$BUILD/bin/luanti.app" "$ICON" "$DISPLAY_NAME" "$BUNDLE_ID"
+else
+	echo "No icon at icons/$FLAVOR.png; using default."
+fi
+
+# --- Package -----------------------------------------------------------------
+"$ROOT/scripts/make_ipa.sh" "$BUILD/bin/luanti.app" "$OUT"
+
 	-DCMAKE_OSX_SYSROOT="$SYSROOT" \
 	-DCMAKE_OSX_ARCHITECTURES=arm64 \
 	-DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
