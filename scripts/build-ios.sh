@@ -43,7 +43,7 @@ fi
 # --- Luanti source -----------------------------------------------------------
 if [ ! -d "$WORK/luanti/.git" ]; then
 	git clone --depth 1 --branch "$LUANTI_TAG" \
-		https://github.com "$WORK/luanti"
+		https://github.com/luanti-org/luanti.git "$WORK/luanti"
 fi
 if git -C "$WORK/luanti" apply --check "$ROOT/patches/luanti-ios.patch" >/dev/null 2>&1; then
 	git -C "$WORK/luanti" apply "$ROOT/patches/luanti-ios.patch"
@@ -65,7 +65,7 @@ if [ -d "$WORK/vcpkg" ] && [ ! -d "$WORK/vcpkg/.git" ]; then
 	rm -rf "$WORK/vcpkg"
 fi
 if [ ! -d "$WORK/vcpkg/.git" ]; then
-	git clone https://github.com "$WORK/vcpkg"
+		git clone https://github.com "$WORK/vcpkg"
 fi
 git -C "$WORK/vcpkg" checkout -q "$VCPKG_COMMIT"
 "$WORK/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
