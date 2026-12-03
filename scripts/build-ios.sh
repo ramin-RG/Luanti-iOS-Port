@@ -52,10 +52,19 @@ else
 	echo "Patch already applied, continuing."
 fi
 
-if [ -f "$ROOT/patches/zero-rpt-otg.patch" ]; then
-	git -C "$WORK/luanti" apply --recount -C1 -v "$ROOT/patches/zero-rpt-otg.patch"
-	echo "Applied patches/zero-rpt-otg.patch"
-fi
+python3 -c '
+for path, old, new in [
+    ("builtin/settingtypes.txt", "repeat_place_time (Repeat place time) float 0.25 0.16 2.0", "repeat_place_time (Repeat place time) float 0.0 0.0 2.0"),
+    ("src/defaultsettings.cpp", "settings->setDefault(\"repeat_place_time\", \"0.25\");", "settings->setDefault(\"repeat_place_time\", \"0.0\");\n\tsettings->setDefault(\"touch_controls\", \"false\");"),
+    ("src/client/game.cpp", "std::max(0.16f, g_settings->getFloat(\"repeat_place_time\"))", "std::max(0.0f, g_settings->getFloat(\"repeat_place_time\"))"),
+]:
+    p = "'"$WORK"'/luanti/" + path
+    s = open(p).read()
+    assert old in s, f"Pattern not found in {path}"
+    open(p, "w").write(s.replace(old, new, 1))
+    print(f"Patched {path}")
+'
+
 
 # --- vcpkg -------------------------------------------------------------------
 # Use a persistent binary cache so restores don't collide with the clone.
@@ -65,7 +74,7 @@ if [ -d "$WORK/vcpkg" ] && [ ! -d "$WORK/vcpkg/.git" ]; then
 	rm -rf "$WORK/vcpkg"
 fi
 if [ ! -d "$WORK/vcpkg/.git" ]; then
-		git clone https://github.com "$WORK/vcpkg"
+git clone https://github.com/microsoft/vcpkg.git "$WORK/vcpkg"
 fi
 git -C "$WORK/vcpkg" checkout -q "$VCPKG_COMMIT"
 "$WORK/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
