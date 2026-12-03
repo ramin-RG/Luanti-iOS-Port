@@ -51,6 +51,10 @@ if git -C "$WORK/luanti" apply --check "$ROOT/patches/luanti-ios.patch" >/dev/nu
 else
 	echo "Patch already applied, continuing."
 fi
+if git -C "$WORK/luanti" apply --check "$ROOT/patches/zero-rpt-otg.patch" >/dev/null 2>&1; then
+	git -C "$WORK/luanti" apply "$ROOT/patches/zero-rpt-otg.patch"
+	echo "Applied patches/zero-rpt-otg.patch"
+fi
 
 # --- vcpkg -------------------------------------------------------------------
 # Use a persistent binary cache so restores don't collide with the clone.
