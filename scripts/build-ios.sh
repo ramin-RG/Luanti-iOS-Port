@@ -57,18 +57,14 @@ import re
 for path, pat, new in [
     ("builtin/settingtypes.txt", r"repeat_place_time \([^)]+\) float [0-9.]+ [0-9.]+ [0-9.]+", "repeat_place_time (Place repetition interval) float 0.0 0.0 2.0"),
     ("src/defaultsettings.cpp", r"settings->setDefault\(\"repeat_place_time\",\s*\"[0-9.]+\"\);", "settings->setDefault(\"repeat_place_time\", \"0.0\");\n\tsettings->setDefault(\"touch_controls\", \"false\");"),
-    ("src/client/game.cpp", r"(rangelim\(\s*g_settings->getFloat\(\"repeat_place_time\"\)\s*,\s*)0\.[0-9]+f", r"\g<1>0.0f"),
+    ("src/client/game.cpp", r"(g_settings->getFloat\(\"repeat_place_time\",\s*)0\.[0-9]+f", r"\g<1>0.0f"),
 ]:
     p = "'"$WORK"'/luanti/" + path
     s = open(p).read()
     s2, n = re.subn(pat, new, s)
-    if n == 0:
-        for line in s.splitlines():
-            if "repeat_place_time" in line:
-                print("FOUND LINE:", line)
-        raise AssertionError(f"Pattern not found in {path}")
+    assert n == 1, f"Pattern not found in {path}"
     open(p, "w").write(s2)
-    print(f"Patched {path} ({n} replacement(s))")
+    print(f"Patched {path}")
 '
 
 
