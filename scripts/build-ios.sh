@@ -55,7 +55,7 @@ fi
 python3 -c '
 import re
 for path, pat, new in [
-    ("builtin/settingtypes.txt", r"repeat_place_time \(Repeat place time\) float [0-9.]+ [0-9.]+ [0-9.]+", "repeat_place_time (Repeat place time) float 0.0 0.0 2.0"),
+    ("builtin/settingtypes.txt", r"repeat_place_time \([^)]+\) float [0-9.]+ [0-9.]+ [0-9.]+", "repeat_place_time (Place repetition interval) float 0.0 0.0 2.0"),
     ("src/defaultsettings.cpp", r"settings->setDefault\(\"repeat_place_time\",\s*\"[0-9.]+\"\);", "settings->setDefault(\"repeat_place_time\", \"0.0\");\n\tsettings->setDefault(\"touch_controls\", \"false\");"),
     ("src/client/game.cpp", r"std::max\(0\.[0-9]+f,\s*g_settings->getFloat\(\"repeat_place_time\"\)\)", "std::max(0.0f, g_settings->getFloat(\"repeat_place_time\"))"),
 ]:
